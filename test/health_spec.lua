@@ -1,3 +1,6 @@
+local t = require "test.testutil"
+dofile "test/setup.lua"
+
 local function capture_health(fn)
     local original = vim.health
     local records = {}
@@ -24,30 +27,28 @@ local function has(records, level, text)
     return false
 end
 
-describe("theme.health", function()
-    it("reports the installed but inactive colorscheme", function()
+t.describe("theme.health", function()
+    t.it("reports the installed but inactive colorscheme", function()
         vim.g.colors_name = nil
         local records = capture_health(function()
             require("theme.health").check()
         end)
 
-        assert.truthy(has(records, "start", "theme.nvim"))
-        assert.truthy(
-            has(records, "ok", "colors/ilyasyoy-mono.lua is available")
-        )
-        assert.truthy(has(records, "info", "installed but not active"))
+        t.ok(has(records, "start", "theme.nvim"))
+        t.ok(has(records, "ok", "colors/ilyasyoy-mono.lua is available"))
+        t.ok(has(records, "info", "installed but not active"))
     end)
 
-    it("reports active palette highlights", function()
+    t.it("reports active palette highlights", function()
         vim.o.background = "dark"
         vim.cmd.colorscheme "ilyasyoy-mono"
         local records = capture_health(function()
             require("theme.health").check()
         end)
 
-        assert.truthy(has(records, "ok", "ilyasyoy-mono is active"))
-        assert.truthy(has(records, "ok", "Normal is defined"))
-        assert.truthy(has(records, "ok", "DiagnosticError is defined"))
-        assert.truthy(has(records, "ok", "FzfLuaNormal is defined"))
+        t.ok(has(records, "ok", "ilyasyoy-mono is active"))
+        t.ok(has(records, "ok", "Normal is defined"))
+        t.ok(has(records, "ok", "DiagnosticError is defined"))
+        t.ok(has(records, "ok", "FzfLuaNormal is defined"))
     end)
 end)

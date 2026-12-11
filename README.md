@@ -10,15 +10,12 @@ single `ilyasyoy-mono` colorscheme name.
 
 ## Requirements
 
-- Neovim 0.11 or newer
+- Neovim 0.13 or newer
 - a terminal or GUI with true-color support
 
 ## Installation
 
-Neovim 0.11 users should install the plugin with lazy.nvim or another plugin
-manager. Neovim's built-in `vim.pack` requires Neovim 0.12 or newer.
-
-With Neovim 0.12+'s built-in `vim.pack`:
+With Neovim's built-in `vim.pack`:
 
 ```lua
 vim.pack.add {
@@ -81,9 +78,11 @@ Vim help is available with `:help theme.nvim`.
 ## Development
 
 Run `make check` for the canonical non-mutating lint, dark/light runtime tests,
-health tests, and Vim-help validation. Supported releases can be exercised with
-`make test NVIM_VERSION=v0.11.7` and `make test NVIM_VERSION=v0.12.5`;
-nightly is an additional compatibility probe.
+health tests, and Vim-help validation. Run the pinned CI version locally with
+`make test NVIM_VERSION=v0.13.0`.
+
+The test suite uses Neovim’s upstream plugin test harness from the same pinned
+release; the harness is downloaded into the ignored `.deps/` directory.
 
 ## License
 
