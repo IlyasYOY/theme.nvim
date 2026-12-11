@@ -5,21 +5,20 @@
 - `colors/ilyasyoy-mono.lua` is the zero-setup colorscheme loader and public
   runtime contract. Do not move it behind a setup function.
 - `lua/theme/health.lua` implements `:checkhealth theme`.
-- Specs are colocated under `lua/theme/*_spec.lua`; the dependency-free runner
-  and isolated bootstrap live under `tests/`.
+- Specs and the isolated bootstrap live under `test/` and use the upstream
+  Neovim runner.
 - User documentation lives in `README.md` and `doc/theme.txt`.
 
 ## Commands
 
 - `make test` runs runtime and health specs with isolated XDG directories.
 - `make test-verbose` prints successful test names.
-- `make format` formats `colors/`, `lua/`, and `tests/` with StyLua.
+- `make format` formats `colors/`, `lua/`, and `test/` with StyLua.
 - `make lint` runs Luacheck and StyLua checks.
 - `make help-check` validates the tracked Vim help tags.
 - `make check` is the canonical non-mutating verification target.
 
-Use `NVIM_VERSION=v0.11.7`, `v0.12.5`, or `nightly` to run against a downloaded
-Neovim build. Run `make help-tags` after changing help tags.
+Use `NVIM_VERSION=v0.13.0` to run against the pinned Neovim build. Run `make help-tags` after changing help tags.
 
 ## Runtime Compatibility
 

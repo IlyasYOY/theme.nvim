@@ -1,6 +1,6 @@
 local M = {}
 
-local MIN_VERSION = { major = 0, minor = 11, patch = 0 }
+local MIN_VERSION = { major = 0, minor = 13, patch = 0 }
 
 local function version_at_least(current, minimum)
     for _, key in ipairs { "major", "minor", "patch" } do
@@ -32,7 +32,7 @@ function M.check()
     if version_at_least(version, MIN_VERSION) then
         health.ok("Neovim " .. rendered .. " is supported")
     else
-        health.error("Neovim " .. rendered .. " is too old; 0.11+ is required")
+        health.error("Neovim " .. rendered .. " is too old; 0.13+ is required")
     end
 
     local files =

@@ -3,14 +3,17 @@
 STYLUA ?= stylua
 LUACHECK ?= luacheck
 NVIM ?= nvim
-NVIM_VERSION ?=
+NVIM_VERSION ?= v0.13.0
+NVIM_TEST_VERSION := v0.13.0
+TEST_FILE ?= test
+TEST_FILTER ?=
 DEPDIR ?= .test-deps
 CURL ?= curl -fL --retry 5 --retry-delay 5 --retry-connrefused --create-dirs
 TEST_HOME ?= $(CURDIR)/.test-home
 TEST_WORK ?= $(CURDIR)/.test-work
 TEST_HELP_DIR := $(TEST_WORK)/help/doc
 TEST_ENV := THEME_TEST_HOME=$(TEST_HOME) XDG_CONFIG_HOME=$(TEST_HOME)/config XDG_DATA_HOME=$(TEST_HOME)/data XDG_CACHE_HOME=$(TEST_HOME)/cache XDG_STATE_HOME=$(TEST_HOME)/state NVIM_LOG_FILE=$(TEST_WORK)/nvim.log
-LUA_FILES := colors lua tests
+LUA_FILES := colors lua test
 DOC_FILE := doc/theme.txt
 
 ifeq ($(shell uname -s),Darwin)
@@ -34,6 +37,8 @@ else
   TEST_NVIM := $(NVIM)
   TEST_NVIM_DEPS :=
 endif
+
+NVIM_PRG ?= $(TEST_NVIM)
 
 .PHONY: all help nvim test test-verbose format format-check lint_stylua lint_luacheck lint help-tags help-check check clean
 
@@ -63,12 +68,10 @@ $(NVIM_STAMP):
 endif
 
 test: $(TEST_NVIM_DEPS)
-	@mkdir -p $(TEST_WORK)
-	@$(TEST_ENV) $(TEST_NVIM) --headless --noplugin -i NONE -n -u tests/minimal_init.lua -c "lua require('tests.runner').run()" -c qa
+	@version="$$( "$(NVIM_PRG)" --version | head -n 1 )"; printf '%s\n' "$$version"; test "$$version" = "NVIM $(NVIM_TEST_VERSION)" || { echo 'Expected Neovim $(NVIM_TEST_VERSION); match the runner pin before testing'; exit 1; }
+	+$(MAKE) -f mk/neovim-plugin-test.mk test NVIM_PRG="$$(command -v "$(NVIM_PRG)")" NVIM_TEST_VERSION="$(NVIM_TEST_VERSION)" TEST_FILE="$(TEST_FILE)" TEST_FILTER="$(TEST_FILTER)"
 
-test-verbose: $(TEST_NVIM_DEPS)
-	@mkdir -p $(TEST_WORK)
-	@$(TEST_ENV) $(TEST_NVIM) --headless --noplugin -i NONE -n -u tests/minimal_init.lua -c "lua require('tests.runner').run({ verbose = true })" -c qa
+test-verbose: test
 
 format:
 	$(STYLUA) $(LUA_FILES)
@@ -85,16 +88,16 @@ lint: lint_luacheck lint_stylua
 
 help-tags: $(TEST_NVIM_DEPS)
 	@mkdir -p $(TEST_WORK)
-	@$(TEST_ENV) $(TEST_NVIM) --headless --clean -u NONE -i NONE -n -c "helptags doc" -c qa
+	@$(TEST_ENV) "$(NVIM_PRG)" --headless --clean -u NONE -i NONE -n -c "helptags doc" -c qa
 
 help-check: $(TEST_NVIM_DEPS)
 	@rm -rf $(TEST_HELP_DIR)
 	@mkdir -p $(TEST_HELP_DIR)
 	@cp $(DOC_FILE) $(TEST_HELP_DIR)/
-	@$(TEST_ENV) $(TEST_NVIM) --headless --clean -u NONE -i NONE -n -c "helptags $(TEST_HELP_DIR)" -c qa
+	@$(TEST_ENV) "$(NVIM_PRG)" --headless --clean -u NONE -i NONE -n -c "helptags $(TEST_HELP_DIR)" -c qa
 	@cmp -s doc/tags $(TEST_HELP_DIR)/tags || { echo 'doc/tags is stale; run make help-tags'; exit 1; }
 
 check: lint test help-check
 
 clean:
-	rm -rf $(DEPDIR) $(TEST_HOME) $(TEST_WORK)
+	rm -rf $(DEPDIR) $(TEST_HOME) $(TEST_WORK) .deps

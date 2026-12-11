@@ -49,3 +49,4 @@ nvim.log
 .luarocks/
 *.swp
 *.swo
+.deps/

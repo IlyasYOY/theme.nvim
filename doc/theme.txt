@@ -5,7 +5,7 @@
 INTRODUCTION                                                     *theme-intro*
 
 theme.nvim provides the |ilyasyoy-mono| colorscheme with dark and light
-palettes. Neovim 0.11 or newer and true-color display support are required.
+palettes. Neovim 0.13 or newer and true-color display support are required.
 
 ===============================================================================
 INSTALLATION                                               *theme-installation*
